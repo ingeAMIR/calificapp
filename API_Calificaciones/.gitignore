@@ -1,0 +1,7 @@
+.local/
+build/
+dist/
+nbproject/private/
+*.log
+__pycache__/
+.env

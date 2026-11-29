@@ -1,0 +1,40 @@
+# Levanta el backend (Tomcat 11 + Java 21) y MySQL 8 en la Mac con Docker.
+# Uso: ./iniciar.sh   (genera claves en .env la primera vez)
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-calificaciones}
+      MYSQL_USER: calif
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      retries: 30
+  api:
+    build: ../API_Calificaciones
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8081}:8080"
+    environment:
+      PORT: "8080"
+      MYSQLHOST: mysql
+      MYSQLPORT: "3306"
+      MYSQLDATABASE: ${DB_NAME:-calificaciones}
+      MYSQLUSER: calif
+      MYSQLPASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_SSL_MODE: DISABLED
+      MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
+      DB_AUTO_INIT: "true"
+      BOOTSTRAP_EMAIL: coordinador@demo.escuela
+      BOOTSTRAP_NAME: Coordinacion de secundaria
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD}
+      SEED_DEMO: "true"
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+volumes:
+  mysql_data:

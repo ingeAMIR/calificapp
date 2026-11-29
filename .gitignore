@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Video de la demo (no va en el repo)
+*.mp4
+*.mov
+
+# Secretos locales
+.env
+.env.test
+.local/
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+
+# Backend
+API_Calificaciones/dist/
+*.log

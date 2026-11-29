@@ -1,0 +1,112 @@
+-- MySQL 8.0.16+. Ejecutar dentro de una base vacía seleccionada.
+CREATE TABLE IF NOT EXISTS usuarios (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ nombre VARCHAR(120) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ rol ENUM('COORDINADOR','PROFESOR') NOT NULL,
+ activo BOOLEAN NOT NULL DEFAULT TRUE,
+ creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS sesiones (
+ token_hash CHAR(64) PRIMARY KEY,
+ usuario_id BIGINT NOT NULL,
+ expira_en TIMESTAMP NOT NULL,
+ FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+ INDEX (expira_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS ciclos (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ nombre VARCHAR(50) NOT NULL UNIQUE,
+ fecha_inicio DATE NOT NULL,
+ fecha_fin DATE NOT NULL,
+ activo BOOLEAN NOT NULL DEFAULT TRUE,
+ CHECK (fecha_fin > fecha_inicio)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS grupos (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ ciclo_id BIGINT NOT NULL,
+ grado TINYINT NOT NULL,
+ nombre VARCHAR(30) NOT NULL,
+ activo BOOLEAN NOT NULL DEFAULT TRUE,
+ UNIQUE (ciclo_id, grado, nombre),
+ UNIQUE (id, ciclo_id),
+ FOREIGN KEY (ciclo_id) REFERENCES ciclos(id),
+ CHECK (grado BETWEEN 1 AND 3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS materias (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ nombre VARCHAR(100) NOT NULL UNIQUE,
+ activo BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS alumnos (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ matricula VARCHAR(40) NOT NULL UNIQUE,
+ nombre VARCHAR(120) NOT NULL,
+ apellidos VARCHAR(150) NOT NULL,
+ activo BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS inscripciones (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ alumno_id BIGINT NOT NULL,
+ grupo_id BIGINT NOT NULL,
+ ciclo_id BIGINT NOT NULL,
+ activo BOOLEAN NOT NULL DEFAULT TRUE,
+ UNIQUE (alumno_id, ciclo_id),
+ UNIQUE (id, grupo_id),
+ FOREIGN KEY (alumno_id) REFERENCES alumnos(id),
+ FOREIGN KEY (grupo_id, ciclo_id) REFERENCES grupos(id, ciclo_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS asignaciones (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ profesor_id BIGINT NOT NULL,
+ grupo_id BIGINT NOT NULL,
+ materia_id BIGINT NOT NULL,
+ activo BOOLEAN NOT NULL DEFAULT TRUE,
+ UNIQUE (grupo_id, materia_id),
+ UNIQUE (id, grupo_id),
+ FOREIGN KEY (profesor_id) REFERENCES usuarios(id),
+ FOREIGN KEY (grupo_id) REFERENCES grupos(id),
+ FOREIGN KEY (materia_id) REFERENCES materias(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS periodos (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ ciclo_id BIGINT NOT NULL,
+ nombre VARCHAR(50) NOT NULL,
+ numero TINYINT NOT NULL,
+ abierto BOOLEAN NOT NULL DEFAULT TRUE,
+ activo BOOLEAN NOT NULL DEFAULT TRUE,
+ UNIQUE (ciclo_id, numero),
+ FOREIGN KEY (ciclo_id) REFERENCES ciclos(id),
+ CHECK (numero BETWEEN 1 AND 3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS calificaciones (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ inscripcion_id BIGINT NOT NULL,
+ asignacion_id BIGINT NOT NULL,
+ grupo_id BIGINT NOT NULL,
+ periodo_id BIGINT NOT NULL,
+ valor DECIMAL(4,2) NOT NULL,
+ observaciones VARCHAR(500) NOT NULL DEFAULT '',
+ version INT NOT NULL DEFAULT 1,
+ actualizado_por BIGINT NOT NULL,
+ actualizado_en TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+ UNIQUE (inscripcion_id, asignacion_id, periodo_id),
+ FOREIGN KEY (inscripcion_id, grupo_id) REFERENCES inscripciones(id, grupo_id),
+ FOREIGN KEY (asignacion_id, grupo_id) REFERENCES asignaciones(id, grupo_id),
+ FOREIGN KEY (periodo_id) REFERENCES periodos(id),
+ FOREIGN KEY (actualizado_por) REFERENCES usuarios(id),
+ CHECK (valor BETWEEN 0 AND 10)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS auditoria (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ usuario_id BIGINT NOT NULL,
+ accion VARCHAR(12) NOT NULL,
+ recurso VARCHAR(30) NOT NULL,
+ registro_id BIGINT NOT NULL,
+ anterior JSON,
+ nuevo JSON,
+ fecha TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ INDEX (recurso, registro_id),
+ INDEX (fecha)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

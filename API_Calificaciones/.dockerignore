@@ -1,0 +1,7 @@
+.local
+build
+dist
+nbproject
+tests
+.git
+docs
