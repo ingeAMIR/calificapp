@@ -132,13 +132,7 @@ final class APIClient {
         if cuerpo != nil { peticion.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         if let token { peticion.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
 
-        let datos: Data
-        let respuesta: URLResponse
-        do {
-            (datos, respuesta) = try await URLSession.shared.data(for: peticion)
-        } catch {
-            throw APIError.sinConexion
-        }
+        let (datos, respuesta) = try await descargar(peticion)
 
         guard let http = respuesta as? HTTPURLResponse else { throw APIError.sinConexion }
         guard (200..<300).contains(http.statusCode) else {
@@ -151,5 +145,27 @@ final class APIClient {
             throw APIError.servidor(status: http.statusCode, mensaje: mensaje)
         }
         return datos
+    }
+
+    /// Hace la petición y, si falla la conexión segura (TLS) o el servidor la corta
+    /// antes de responder, reintenta una vez. Pasa a veces con el servidor en la nube
+    /// justo al abrir la app. Si el handshake TLS falló, la petición nunca llegó,
+    /// así que reintentar es seguro también para POST/PUT/DELETE.
+    private func descargar(_ peticion: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await URLSession.shared.data(for: peticion)
+        } catch let error as URLError {
+            let fallaTLS = error.code == .secureConnectionFailed
+            let cortadaEnLectura = error.code == .networkConnectionLost && peticion.httpMethod == "GET"
+            guard fallaTLS || cortadaEnLectura else { throw APIError.sinConexion }
+            try? await Task.sleep(for: .milliseconds(600))
+            do {
+                return try await URLSession.shared.data(for: peticion)
+            } catch {
+                throw APIError.sinConexion
+            }
+        } catch {
+            throw APIError.sinConexion
+        }
     }
 }

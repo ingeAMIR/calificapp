@@ -20,6 +20,7 @@ struct InicioView: View {
     @State private var cargando = false
     @State private var error: String?
     @State private var usandoCopiaLocal = false
+    @State private var mostrarNuevoProfesor = false
 
     var body: some View {
         NavigationStack(path: $ruta) {
@@ -49,6 +50,9 @@ struct InicioView: View {
             .toolbar { menu }
             .refreshable { await cargar() }
             .task { await cargar() }
+            .sheet(isPresented: $mostrarNuevoProfesor) {
+                NuevoProfesorView { await cargar() }
+            }
             // Navegación: curso -> alumnos -> detalle del alumno
             .navigationDestination(for: Curso.self) { curso in
                 AlumnosGrupoView(curso: curso)
@@ -170,6 +174,11 @@ struct InicioView: View {
                         ruta.append(PantallaMenu.periodos)
                     } label: {
                         Label("Periodos", systemImage: "calendar")
+                    }
+                    Button {
+                        mostrarNuevoProfesor = true
+                    } label: {
+                        Label("Nuevo profesor", systemImage: "person.badge.plus")
                     }
                 }
                 Divider()
