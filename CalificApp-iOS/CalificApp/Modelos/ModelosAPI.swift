@@ -8,6 +8,7 @@ struct Usuario: Codable, Identifiable, Hashable {
     let nombre: String
     let email: String
     let rol: String
+    var activo: Bool?
 
     var esCoordinador: Bool { rol == "COORDINADOR" }
     var rolLegible: String { esCoordinador ? "Coordinación" : "Profesor" }
@@ -149,3 +150,27 @@ extension Double {
         formatted(.number.precision(.fractionLength(0...2)))
     }
 }
+
+struct Ciclo: Decodable, Identifiable, Hashable {
+    let id: Int
+    let nombre: String
+    let fechaInicio: String
+    let fechaFin: String
+    let activo: Bool
+}
+
+struct RegistroAuditoria: Decodable, Identifiable {
+    let id: Int
+    let usuarioId: Int
+    let accion: String
+    let recurso: String
+    let registroId: Int
+    let fecha: String?
+}
+
+struct PaginaAuditoria: Decodable {
+    let datos: [RegistroAuditoria]
+    let total: Int
+}
+
+struct MensajeAPI: Decodable { let mensaje: String? }

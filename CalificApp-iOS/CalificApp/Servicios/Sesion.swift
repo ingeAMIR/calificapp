@@ -83,7 +83,7 @@ final class Sesion {
 
         if esCoordinador {
             let usuarios: [Usuario] = try await api.lista("usuarios", filtros: ["rol": "PROFESOR"])
-            profesores = Dictionary(uniqueKeysWithValues: usuarios.map { ($0.id, $0.nombre) })
+            profesores = Dictionary(uniqueKeysWithValues: usuarios.filter { $0.activo != false }.map { ($0.id, $0.nombre) })
         }
     }
 
@@ -97,7 +97,8 @@ final class Sesion {
     func cargarCursos() async throws -> [Curso] {
         let asignaciones: [Asignacion] = try await api.lista("asignaciones", filtros: ["activo": "true"])
         return asignaciones.compactMap { a in
-            guard let grupo = grupos[a.grupoId], let materia = materias[a.materiaId] else { return nil }
+            guard let grupo = grupos[a.grupoId], grupo.activo,
+                  let materia = materias[a.materiaId], materia.activo else { return nil }
             return Curso(asignacion: a, grupo: grupo, materia: materia, profesor: profesores[a.profesorId])
         }
         .sorted { ($0.grupo.grado, $0.materia.nombre) < ($1.grupo.grado, $1.materia.nombre) }

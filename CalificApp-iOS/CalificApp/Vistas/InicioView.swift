@@ -6,6 +6,10 @@ enum PantallaMenu: Hashable {
     case historial
     case periodos
     case materias
+    case profesores
+    case grupos
+    case ciclos
+    case auditoria
 }
 
 /// Pantalla principal: lista de cursos del usuario.
@@ -15,14 +19,13 @@ struct InicioView: View {
     @Query private var cursosGuardados: [CursoGuardado]
 
     @State private var ruta = NavigationPath()
+    @State private var mostrarCambioPassword = false
     @State private var cursos: [Curso] = []
     @State private var resumen: Resumen?
     @State private var gradoFiltro = 0          // 0 = todos los grados
     @State private var cargando = false
     @State private var error: String?
     @State private var usandoCopiaLocal = false
-    @State private var mostrarNuevoProfesor = false
-    @State private var mostrarNuevoGrupo = false
 
     var body: some View {
         NavigationStack(path: $ruta) {
@@ -50,14 +53,9 @@ struct InicioView: View {
             .navigationTitle("Inicio")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { menu }
+            .sheet(isPresented: $mostrarCambioPassword) { CambiarPasswordView() }
             .refreshable { await cargar() }
             .task { await cargar() }
-            .sheet(isPresented: $mostrarNuevoProfesor) {
-                NuevoProfesorView { await cargar() }
-            }
-            .sheet(isPresented: $mostrarNuevoGrupo) {
-                NuevoGrupoView { await cargar() }
-            }
             // Navegación: curso -> alumnos -> detalle del alumno
             .navigationDestination(for: Curso.self) { curso in
                 AlumnosGrupoView(curso: curso)
@@ -70,6 +68,10 @@ struct InicioView: View {
                 case .historial: HistorialView()
                 case .periodos: PeriodosView()
                 case .materias: MateriasView()
+                case .profesores: ProfesoresView()
+                case .grupos: GruposView()
+                case .ciclos: CiclosView()
+                case .auditoria: AuditoriaView()
                 }
             }
         }
@@ -182,22 +184,37 @@ struct InicioView: View {
                         Label("Periodos", systemImage: "calendar")
                     }
                     Button {
-                        mostrarNuevoProfesor = true
+                        ruta.append(PantallaMenu.profesores)
                     } label: {
-                        Label("Nuevo profesor", systemImage: "person.badge.plus")
+                        Label("Profesores", systemImage: "person.2")
                     }
                     Button {
-                        mostrarNuevoGrupo = true
+                        ruta.append(PantallaMenu.grupos)
                     } label: {
-                        Label("Nuevo grupo", systemImage: "square.grid.2x2")
+                        Label("Grupos", systemImage: "square.grid.2x2")
                     }
                     Button {
                         ruta.append(PantallaMenu.materias)
                     } label: {
                         Label("Materias", systemImage: "book.closed")
                     }
+                    Button {
+                        ruta.append(PantallaMenu.ciclos)
+                    } label: {
+                        Label("Ciclos escolares", systemImage: "calendar.badge.clock")
+                    }
+                    Button {
+                        ruta.append(PantallaMenu.auditoria)
+                    } label: {
+                        Label("Auditoría", systemImage: "list.bullet.rectangle")
+                    }
                 }
                 Divider()
+                Button {
+                    mostrarCambioPassword = true
+                } label: {
+                    Label("Cambiar contraseña", systemImage: "key")
+                }
                 Button(role: .destructive) {
                     Task { await sesion.cerrarSesion() }
                 } label: {

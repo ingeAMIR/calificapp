@@ -6,6 +6,9 @@ struct PeriodosView: View {
 
     @State private var actualizando: Int?
     @State private var error: String?
+    @State private var mostrarNuevo = false
+    @State private var porEditar: Periodo?
+    @State private var porEliminar: Periodo?
 
     var body: some View {
         List {
@@ -43,14 +46,33 @@ struct PeriodosView: View {
                             .controlSize(.small)
                         }
                     }
+                    .swipeActions {
+                        Button(role: .destructive) { porEliminar = periodo } label: { Label("Eliminar", systemImage: "trash") }
+                        Button { porEditar = periodo } label: { Label("Renombrar", systemImage: "pencil") }
+                            .tint(Paleta.primario)
+                    }
                 }
             } footer: {
-                Text("Cuando un periodo está cerrado, los profesores ya no pueden capturar ni modificar calificaciones en él.")
+                Text("Cuando un periodo está cerrado, los profesores ya no pueden capturar ni modificar calificaciones en él. Desliza un periodo para renombrarlo o eliminarlo.")
             }
         }
         .scrollContentBackground(.hidden)
         .background(Paleta.fondo)
         .navigationTitle("Periodos")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { mostrarNuevo = true } label: { Image(systemName: "plus") }
+            }
+        }
+        .sheet(isPresented: $mostrarNuevo) { PeriodoFormView(periodo: nil) { await recargar() } }
+        .sheet(item: $porEditar) { p in PeriodoFormView(periodo: p) { await recargar() } }
+        .confirmationDialog("¿Eliminar \(porEliminar?.nombre ?? "")?",
+                            isPresented: Binding(get: { porEliminar != nil }, set: { if !$0 { porEliminar = nil } }),
+                            titleVisibility: .visible) {
+            Button("Eliminar", role: .destructive) { if let p = porEliminar { Task { await eliminar(p) } } }
+        } message: {
+            Text("Las calificaciones capturadas en él se conservan.")
+        }
         .refreshable { await recargar() }
         .task { await recargar() }
     }
@@ -69,6 +91,12 @@ struct PeriodosView: View {
             self.error = sesion.mensaje(de: error)
         }
         actualizando = nil
+    }
+
+    private func eliminar(_ periodo: Periodo) async {
+        do { try await sesion.api.eliminar("periodos/\(periodo.id)"); error = nil }
+        catch { self.error = sesion.mensaje(de: error) }
+        await recargar()
     }
 
     private func recargar() async {

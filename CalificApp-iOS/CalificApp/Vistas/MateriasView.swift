@@ -7,6 +7,8 @@ struct MateriasView: View {
     @State private var mostrarNueva = false
     @State private var porEliminar: Materia?
     @State private var eliminando: Int?
+    @State private var porRenombrar: Materia?
+    @State private var nuevoNombre = ""
     @State private var error: String?
 
     private var materias: [Materia] {
@@ -41,10 +43,17 @@ struct MateriasView: View {
                         } label: {
                             Label("Eliminar", systemImage: "trash")
                         }
+                        Button {
+                            nuevoNombre = materia.nombre
+                            porRenombrar = materia
+                        } label: {
+                            Label("Renombrar", systemImage: "pencil")
+                        }
+                        .tint(Paleta.primario)
                     }
                 }
             } footer: {
-                Text("Desliza una materia a la izquierda para eliminarla. Sus calificaciones se conservan en el historial.")
+                Text("Desliza una materia a la izquierda para renombrarla o eliminarla. Sus calificaciones se conservan en el historial.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -67,7 +76,33 @@ struct MateriasView: View {
         } message: {
             Text("Ya no se podrá asignar a profesores. Las clases que ya la tengan dejarán de mostrarse.")
         }
+        .alert("Renombrar materia",
+               isPresented: Binding(get: { porRenombrar != nil }, set: { if !$0 { porRenombrar = nil } })) {
+            TextField("Nombre", text: $nuevoNombre)
+            Button("Guardar") {
+                if let m = porRenombrar { Task { await renombrar(m) } }
+            }
+            Button("Cancelar", role: .cancel) { }
+        }
         .refreshable { await recargar() }
+    }
+
+    private struct CambioNombre: Encodable { let nombre: String }
+
+    private func renombrar(_ materia: Materia) async {
+        let n = nuevoNombre.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty, n != materia.nombre else { return }
+        if materias.contains(where: { $0.id != materia.id && $0.nombre.caseInsensitiveCompare(n) == .orderedSame }) {
+            error = "Ya existe una materia con ese nombre."
+            return
+        }
+        do {
+            let _: Materia = try await sesion.api.guardar("materias/\(materia.id)", metodo: "PUT", cuerpo: CambioNombre(nombre: n))
+            error = nil
+        } catch {
+            self.error = sesion.mensaje(de: error)
+        }
+        await recargar()
     }
 
     private func eliminar(_ materia: Materia) async {

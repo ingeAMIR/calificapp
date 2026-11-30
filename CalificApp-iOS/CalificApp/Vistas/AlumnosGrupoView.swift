@@ -15,6 +15,7 @@ struct AlumnosGrupoView: View {
     @State private var error: String?
     @State private var mostrarNuevoAlumno = false
     @State private var alumnoPorBaja: AlumnoEnCurso?
+    @State private var alumnoPorEditar: AlumnoEnCurso?
 
     var body: some View {
         List {
@@ -79,6 +80,10 @@ struct AlumnosGrupoView: View {
                                 alumnoPorBaja = item
                             }
                             .tint(Paleta.alerta)
+                            Button("Editar", systemImage: "pencil") {
+                                alumnoPorEditar = item
+                            }
+                            .tint(Paleta.primario)
                         }
                     }
                 }
@@ -109,6 +114,9 @@ struct AlumnosGrupoView: View {
             NuevoAlumnoView(grupoInicial: curso.grupo) {
                 await cargar()
             }
+        }
+        .sheet(item: $alumnoPorEditar) { item in
+            EditarAlumnoView(item: item) { await cargar() }
         }
         .confirmationDialog("¿Dar de baja a este alumno?", isPresented: Binding(
             get: { alumnoPorBaja != nil },
