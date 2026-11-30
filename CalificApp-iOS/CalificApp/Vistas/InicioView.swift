@@ -21,6 +21,7 @@ struct InicioView: View {
     @State private var error: String?
     @State private var usandoCopiaLocal = false
     @State private var mostrarNuevoProfesor = false
+    @State private var mostrarNuevaMateria = false
 
     var body: some View {
         NavigationStack(path: $ruta) {
@@ -52,6 +53,9 @@ struct InicioView: View {
             .task { await cargar() }
             .sheet(isPresented: $mostrarNuevoProfesor) {
                 NuevoProfesorView { await cargar() }
+            }
+            .sheet(isPresented: $mostrarNuevaMateria) {
+                NuevaMateriaView { await cargar() }
             }
             // Navegación: curso -> alumnos -> detalle del alumno
             .navigationDestination(for: Curso.self) { curso in
@@ -179,6 +183,11 @@ struct InicioView: View {
                         mostrarNuevoProfesor = true
                     } label: {
                         Label("Nuevo profesor", systemImage: "person.badge.plus")
+                    }
+                    Button {
+                        mostrarNuevaMateria = true
+                    } label: {
+                        Label("Nueva materia", systemImage: "book.closed")
                     }
                 }
                 Divider()
