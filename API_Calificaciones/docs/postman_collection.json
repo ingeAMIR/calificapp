@@ -17,7 +17,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8081/API_Calificaciones/api",
+      "value": "https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api",
       "type": "string"
     },
     {

@@ -7,8 +7,12 @@
   },
   "servers": [
     {
+      "url": "https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api",
+      "description": "Northflank Sandbox; MySQL privado con TLS"
+    },
+    {
       "url": "http://localhost:8081/API_Calificaciones/api",
-      "description": "Windows local; sustituir por HTTPS real al desplegar"
+      "description": "Windows local"
     }
   ],
   "security": [

@@ -19,3 +19,6 @@ build/
 # Backend
 API_Calificaciones/dist/
 *.log
+
+# Copia de entrega del equipo (duplicado de API_Calificaciones)
+Cambios?/

@@ -2,7 +2,7 @@
 
 Agrega `ios/APIClient.swift` al target de Xcode. El cliente usa `URLSession`, `Codable`, `async/await`, tokens Bearer y convierte claves `snake_case` a propiedades Swift. Está preparado en Windows; el equipo debe compilarlo y probarlo en Xcode.
 
-1. Cuando exista el despliegue, usa `https://DOMINIO_REAL/API_Calificaciones/api` como `baseURL`. El dominio aún no está asignado.
+1. Usa `https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api` como `baseURL`. La API y MySQL ya están desplegados y verificados por HTTPS.
 2. Presenta login. Guarda el `usuario` recibido para decidir qué navegación mostrar y el cliente conserva el token en memoria. No guardes contraseñas. Si recuerdan la sesión entre aperturas, almacenen el token en Keychain.
 3. Para profesor: carga asignaciones → grupos/materias → inscripciones de un grupo → alumnos/capturas por periodo. Para coordinador: carga catálogos globales y boletas.
 4. Para editar una nota, envía su `version` actual. Si recibes 409, recarga y pide que revisen el cambio; no hagas un reintento automático con una versión nueva.
@@ -12,6 +12,7 @@ Agrega `ios/APIClient.swift` al target de Xcode. El cliente usa `URLSession`, `C
 Ejemplo, dentro de una tarea de una vista/modelo:
 
 ```swift
+let api = APIClient(baseURL: URL(string: "https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api")!)
 let resultado = try await api.login(email: email, password: password)
 let pagina = try await api.asignaciones()
 // Aplicar cambios de estado de SwiftUI en MainActor.

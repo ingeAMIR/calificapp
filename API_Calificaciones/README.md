@@ -2,6 +2,12 @@
 
 Backend REST en Java 21, Jersey 4, Gson, JDBC y **MySQL 8**, compatible con NetBeans 25 y Tomcat 11. Conserva la tecnología y las librerías del ejemplo `API_BloodHealth`, con un dominio escolar y permisos propios.
 
+## API pública para el equipo
+
+`https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api`
+
+Desplegada en Northflank Sandbox gratuito con MySQL privado y TLS. Verificación pública: **46 comprobaciones correctas**, además de las 114 pruebas locales. `GET /salud` verifica también MySQL. Consulta `docs/PRESENTACION.md` para integrar y presentar; las claves de nube se entregan por separado y son distintas de las locales.
+
 ## Probar en esta computadora
 
 La base `calificaciones` y los datos ficticios ya están creados. La API de demostración escucha en:

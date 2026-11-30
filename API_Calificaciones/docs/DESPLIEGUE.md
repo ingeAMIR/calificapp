@@ -6,6 +6,10 @@ Revisión del 28 de noviembre de 2026: Northflank publica un plan **Sandbox** co
 
 ## Northflank
 
+Despliegue completado y verificado el 29 de noviembre de 2026 (America/Mexico_City): proyecto `Default`, región US - Central, servicio `api-calificaciones` y addon `mysql-calificaciones`, ambos marcados **Free**. URL base: `https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api`.
+
+Configuración aplicada: API de 256 MB, 0.1 vCPU y una instancia; MySQL 8.0.46 de 512 MB, 6 GB persistentes, TLS y acceso privado. Las cinco credenciales internas se copiaron a las variables de runtime del servicio; no se creó un grupo de secretos enlazado. Si se rotan las credenciales del addon, hay que actualizar esas variables y desplegar de nuevo. Las claves iniciales de los usuarios de demostración están en el archivo privado `.local/northflank-accesos.json`, excluido de Git, Docker y ZIP.
+
 La imagen de este repositorio incluye Java 21, Tomcat 11 y la API; MySQL se crea como un servicio independiente y persistente.
 
 1. Crear/iniciar sesión en Northflank. Elegir **Sandbox gratuito**. Si el panel ofrece un recurso de pago o obliga a cambiar de plan, detener ese paso.
@@ -35,18 +39,18 @@ BOOTSTRAP_NAME=Coordinacion de secundaria
 BOOTSTRAP_PASSWORD=UNA_CLAVE_ALEATORIA_NUEVA_DE_12_O_MAS_CARACTERES
 SEED_DEMO=true
 DEMO_PASSWORD=OTRA_CLAVE_ALEATORIA_NUEVA_DE_12_O_MAS_CARACTERES
-JAVA_OPTS=-Xms64m -Xmx256m -Dfile.encoding=UTF-8 -Duser.timezone=UTC
+JAVA_OPTS=-Xms32m -Xmx128m -Dfile.encoding=UTF-8 -Duser.timezone=UTC
 ```
 
 `SEED_DEMO=true` es apropiado para la exposición: solo genera nombres ficticios. Para una base sin alumnos de demostración usa `false` y omite `DEMO_PASSWORD`. El coordinador inicial se crea solo cuando `usuarios` está vacía; reiniciar no duplica ni reinicia usuarios o contraseñas. Cambiar `BOOTSTRAP_PASSWORD` después no cambia una cuenta existente: usa el endpoint autenticado de contraseña.
 
-8. Configurar un health check HTTP en `/API_Calificaciones/api/salud`, puerto 8080, con margen inicial de hasta 120 segundos. Usar una réplica y mantener desactivadas las opciones que reduzcan instancias a cero.
+8. Configurar un health check de tipo **Readiness Probe**, HTTP en `/API_Calificaciones/api/salud`, puerto 8080, demora inicial 120 segundos, intervalo 60, timeout 10 y máximo 3 fallos. Usar una réplica y mantener desactivadas las opciones que reduzcan instancias a cero.
 9. Desplegar. Revisar los logs si `/salud` no responde 200; la creación inicial de MySQL/tablas y hashes puede tardar. No reemplazar MySQL por otro motor.
 10. Copiar el dominio **real** a Xcode y Postman. Verificar login de ambos roles, captura y lectura desde un dispositivo. Reiniciar solo la API y confirmar que las notas siguen ahí. Volver a probar después de un periodo sin tráfico.
 
 Referencia oficial: [MySQL, TLS y vinculación de secretos](https://northflank.com/docs/v1/application/databases-and-persistence/deploy-databases-on-northflank/deploy-mysql-on-northflank).
 
-El requisito «gratis y sin dormir» depende de que la cuenta tenga disponible ese cupo Sandbox. No se han creado recursos ni verificado una URL pública mientras no exista acceso al panel.
+La cuenta dispone del cupo Sandbox y ambos recursos se crearon dentro del plan gratuito. Northflank publica «Always on, no sleeping» para este plan: no necesita pings artificiales ni mantener encendida la computadora. Esto no evita interrupciones por mantenimiento, incidentes o cambios futuros del proveedor. Las pruebas públicas verificaron HTTPS, login, permisos, lectura/escritura real y reportes; el detalle está en `docs/VERIFICACION.md`.
 
 ## Railway, alternativa si cambia el presupuesto
 

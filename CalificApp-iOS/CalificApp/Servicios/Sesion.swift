@@ -6,7 +6,10 @@ import Observation
 @MainActor
 @Observable
 final class Sesion {
-    static let urlPorDefecto = "http://localhost:8081/API_Calificaciones/api"
+    /// API publicada por el equipo en Northflank (HTTPS + MySQL en la nube).
+    static let urlPorDefecto = "https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api"
+    /// Respaldo: el mismo backend corriendo en la Mac con BackendMac/iniciar.sh.
+    static let urlLocal = "http://localhost:8081/API_Calificaciones/api"
     static let claveURL = "servidorURL"
 
     var usuario: Usuario?

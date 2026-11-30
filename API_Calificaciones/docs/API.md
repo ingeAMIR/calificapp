@@ -1,7 +1,7 @@
 # Contrato REST v1
 
 Base local: `http://localhost:8081/API_Calificaciones/api`.
-En nube cambia solo el dominio; conserva `/API_Calificaciones/api`.
+Base pública: `https://p01--api-calificaciones--89t4fvxgmn9x.code.run/API_Calificaciones/api`.
 
 Todas las rutas salvo `GET /salud` y `POST /auth/login` requieren `Authorization: Bearer TOKEN`. Los cuerpos usan `Content-Type: application/json`. No existe registro público de usuarios ni se aceptan roles del cliente para autorizar operaciones.
 

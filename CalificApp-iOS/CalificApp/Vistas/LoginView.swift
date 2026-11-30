@@ -129,12 +129,22 @@ struct ServidorView: View {
     @AppStorage(Sesion.claveURL) private var url = Sesion.urlPorDefecto
 
     enum Tipo: String, CaseIterable, Identifiable {
-        case simulador = "Simulador"
-        case personalizado = "Otra dirección"
+        case nube = "Nube"
+        case local = "Local (Mac)"
+        case personalizado = "Otra"
         var id: String { rawValue }
+
+        /// Dirección fija de cada opción (la personalizada la escribe el usuario).
+        var direccion: String? {
+            switch self {
+            case .nube: Sesion.urlPorDefecto
+            case .local: Sesion.urlLocal
+            case .personalizado: nil
+            }
+        }
     }
 
-    @State private var tipo: Tipo = .simulador
+    @State private var tipo: Tipo = .nube
     @State private var probando = false
     @State private var resultado: Bool?
 
@@ -151,12 +161,12 @@ struct ServidorView: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .disabled(tipo == .simulador)
-                        .foregroundStyle(tipo == .simulador ? .secondary : .primary)
+                        .disabled(tipo != .personalizado)
+                        .foregroundStyle(tipo == .personalizado ? .primary : .secondary)
                 } header: {
                     Text("Dirección de la API")
                 } footer: {
-                    Text("En el simulador se usa localhost. En un iPhone físico escribe la IP de la computadora donde corre el servidor.")
+                    Text("Nube: servidor publicado del equipo (requiere Internet). Local: el backend corriendo en esta Mac con Docker, solo para el simulador.")
                 }
 
                 Section {
@@ -184,10 +194,10 @@ struct ServidorView: View {
                 }
             }
             .onAppear {
-                tipo = url == Sesion.urlPorDefecto ? .simulador : .personalizado
+                tipo = Tipo.allCases.first { $0.direccion == url } ?? .personalizado
             }
             .onChange(of: tipo) { _, nuevo in
-                if nuevo == .simulador { url = Sesion.urlPorDefecto }
+                if let direccion = nuevo.direccion { url = direccion }
                 resultado = nil
             }
             .onChange(of: url) { _, _ in resultado = nil }
