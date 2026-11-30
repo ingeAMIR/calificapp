@@ -17,7 +17,7 @@ struct NuevoProfesorView: View {
     @State private var error: String?
 
     private var materiasOrdenadas: [Materia] {
-        sesion.materias.values.sorted { $0.nombre < $1.nombre }
+        sesion.materias.values.filter(\.activo).sorted { $0.nombre < $1.nombre }
     }
 
     var body: some View {

@@ -1,0 +1,92 @@
+import SwiftUI
+
+/// Coordinación: lista de materias activas, alta y baja (lógica) de materias.
+struct MateriasView: View {
+    @Environment(Sesion.self) private var sesion
+
+    @State private var mostrarNueva = false
+    @State private var porEliminar: Materia?
+    @State private var eliminando: Int?
+    @State private var error: String?
+
+    private var materias: [Materia] {
+        sesion.materias.values.filter(\.activo).sorted { $0.nombre < $1.nombre }
+    }
+
+    var body: some View {
+        List {
+            if let error {
+                Section { MensajeAviso(texto: error) }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+
+            Section {
+                ForEach(materias) { materia in
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle()
+                                .fill(Paleta.primario.opacity(0.12))
+                                .frame(width: 40, height: 40)
+                            Image(systemName: "book.closed.fill")
+                                .foregroundStyle(Paleta.primario)
+                        }
+                        Text(materia.nombre).font(.body.weight(.medium))
+                        Spacer()
+                        if eliminando == materia.id { ProgressView() }
+                    }
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            porEliminar = materia
+                        } label: {
+                            Label("Eliminar", systemImage: "trash")
+                        }
+                    }
+                }
+            } footer: {
+                Text("Desliza una materia a la izquierda para eliminarla. Sus calificaciones se conservan en el historial.")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Paleta.fondo)
+        .navigationTitle("Materias")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { mostrarNueva = true } label: { Image(systemName: "plus") }
+            }
+        }
+        .sheet(isPresented: $mostrarNueva) {
+            NuevaMateriaView { }
+        }
+        .confirmationDialog("¿Eliminar \(porEliminar?.nombre ?? "")?",
+                            isPresented: Binding(get: { porEliminar != nil }, set: { if !$0 { porEliminar = nil } }),
+                            titleVisibility: .visible) {
+            Button("Eliminar", role: .destructive) {
+                if let m = porEliminar { Task { await eliminar(m) } }
+            }
+        } message: {
+            Text("Ya no se podrá asignar a profesores. Las clases que ya la tengan dejarán de mostrarse.")
+        }
+        .refreshable { await recargar() }
+    }
+
+    private func eliminar(_ materia: Materia) async {
+        eliminando = materia.id
+        do {
+            try await sesion.api.eliminar("materias/\(materia.id)")
+            error = nil
+        } catch {
+            self.error = sesion.mensaje(de: error)
+        }
+        await recargar()
+        eliminando = nil
+    }
+
+    private func recargar() async {
+        do {
+            try await sesion.cargarCatalogos(esCoordinador: true)
+        } catch {
+            self.error = sesion.mensaje(de: error)
+        }
+    }
+}

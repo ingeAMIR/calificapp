@@ -51,7 +51,7 @@ struct NuevaMateriaView: View {
             error = "Escribe el nombre de la materia."
             return
         }
-        if sesion.materias.values.contains(where: { $0.nombre.caseInsensitiveCompare(n) == .orderedSame }) {
+        if sesion.materias.values.filter(\.activo).contains(where: { $0.nombre.caseInsensitiveCompare(n) == .orderedSame }) {
             error = "Ya existe una materia con ese nombre."
             return
         }

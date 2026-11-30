@@ -5,6 +5,7 @@ import SwiftData
 enum PantallaMenu: Hashable {
     case historial
     case periodos
+    case materias
 }
 
 /// Pantalla principal: lista de cursos del usuario.
@@ -21,7 +22,7 @@ struct InicioView: View {
     @State private var error: String?
     @State private var usandoCopiaLocal = false
     @State private var mostrarNuevoProfesor = false
-    @State private var mostrarNuevaMateria = false
+    @State private var mostrarNuevoGrupo = false
 
     var body: some View {
         NavigationStack(path: $ruta) {
@@ -54,8 +55,8 @@ struct InicioView: View {
             .sheet(isPresented: $mostrarNuevoProfesor) {
                 NuevoProfesorView { await cargar() }
             }
-            .sheet(isPresented: $mostrarNuevaMateria) {
-                NuevaMateriaView { await cargar() }
+            .sheet(isPresented: $mostrarNuevoGrupo) {
+                NuevoGrupoView { await cargar() }
             }
             // Navegación: curso -> alumnos -> detalle del alumno
             .navigationDestination(for: Curso.self) { curso in
@@ -68,6 +69,7 @@ struct InicioView: View {
                 switch pantalla {
                 case .historial: HistorialView()
                 case .periodos: PeriodosView()
+                case .materias: MateriasView()
                 }
             }
         }
@@ -185,9 +187,14 @@ struct InicioView: View {
                         Label("Nuevo profesor", systemImage: "person.badge.plus")
                     }
                     Button {
-                        mostrarNuevaMateria = true
+                        mostrarNuevoGrupo = true
                     } label: {
-                        Label("Nueva materia", systemImage: "book.closed")
+                        Label("Nuevo grupo", systemImage: "square.grid.2x2")
+                    }
+                    Button {
+                        ruta.append(PantallaMenu.materias)
+                    } label: {
+                        Label("Materias", systemImage: "book.closed")
                     }
                 }
                 Divider()
